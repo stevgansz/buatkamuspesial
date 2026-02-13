@@ -1,0 +1,494 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Untuk Kamu 💖</title>
+
+<style>
+body{
+  margin:0;
+  font-family:'Segoe UI',sans-serif;
+  background:linear-gradient(135deg,#ffc1cc,#ffd6e8);
+  display:flex;
+  justify-content:center;
+  align-items:center;
+  height:100vh;
+  overflow:hidden;
+}
+
+/* floating hearts */
+.heart{
+  position:absolute;
+  width:15px;
+  height:15px;
+  background:#ff4f7a;
+  transform:rotate(45deg);
+  animation:float 6s linear infinite;
+}
+.heart::before,.heart::after{
+  content:"";
+  position:absolute;
+  width:15px;
+  height:15px;
+  background:#ff4f7a;
+  border-radius:50%;
+}
+.heart::before{top:-8px;}
+.heart::after{left:-8px;}
+@keyframes float{
+  from{transform:translateY(0) rotate(45deg);opacity:1;}
+  to{transform:translateY(-700px) rotate(45deg);opacity:0;}
+}
+
+.card{
+  width:90%;
+  max-width:380px;
+  background:white;
+  padding:25px;
+  border-radius:25px;
+  box-shadow:0 15px 30px rgba(0,0,0,.2);
+  text-align:center;
+  transition:all .5s ease;
+  animation:fadeIn .6s ease;
+}
+
+@keyframes fadeIn{
+  from{opacity:0; transform:translateY(20px);}
+  to{opacity:1; transform:translateY(0);}
+}
+
+.slide-out{
+  opacity:0;
+  transform:translateX(-50px);
+}
+.slide-in{
+  animation:slideIn .5s ease;
+}
+@keyframes slideIn{
+  from{opacity:0; transform:translateX(50px);}
+  to{opacity:1; transform:translateX(0);}
+}
+
+.envelope{
+  width:150px;
+  height:100px;
+  background:#fff;
+  margin:20px auto;
+  position:relative;
+  border-radius:10px;
+  cursor:pointer;
+}
+.flap{
+  position:absolute;
+  width:100%;
+  height:50px;
+  background:#ff4f7a;
+  top:0;
+  transform-origin:top;
+  transition:.6s;
+}
+.envelope.open .flap{
+  transform:rotateX(180deg);
+}
+
+.toggle{
+  width:70px;
+  height:35px;
+  background:#ccc;
+  border-radius:20px;
+  margin:20px auto;
+  position:relative;
+  cursor:pointer;
+  transition:.4s;
+}
+.circle{
+  width:30px;
+  height:30px;
+  background:white;
+  border-radius:50%;
+  position:absolute;
+  top:2.5px;
+  left:3px;
+  transition:.4s;
+}
+.toggle.active{
+  background:#ff4f7a;
+}
+.toggle.active .circle{
+  left:37px;
+}
+
+button{
+  margin:6px;
+  padding:8px 15px;
+  border:none;
+  border-radius:20px;
+  background:#ff4f7a;
+  color:white;
+  cursor:pointer;
+  transition:.2s;
+}
+button:hover{
+  transform:scale(1.05);
+}
+
+input{
+  padding:10px;
+  width:80%;
+  border-radius:15px;
+  border:1px solid #ccc;
+}
+
+.letters{
+  display:flex;
+  justify-content:center;
+  gap:8px;
+  margin:15px 0;
+}
+.letter{
+  width:45px;
+  height:45px;
+  background:#ff4f7a;
+  color:white;
+  display:flex;
+  justify-content:center;
+  align-items:center;
+  border-radius:10px;
+  cursor:pointer;
+}
+
+.romantic-text{
+  font-size:15px;
+  margin:15px 0;
+}
+
+.valentine-buttons{
+  position:relative;
+  height:120px;
+}
+#noBtn{
+  position:absolute;
+}
+
+.confetti{
+  position:absolute;
+  width:8px;
+  height:8px;
+  background:red;
+  top:0;
+  animation:fall 3s linear forwards;
+}
+@keyframes fall{
+  to{transform:translateY(600px) rotate(720deg);opacity:0;}
+}
+</style>
+</head>
+<body>
+
+<div class="card" id="card">
+  <h2>Cieee 💌</h2>
+  <p>Ada surat buat kamu nih 😳</p>
+  <div class="envelope" onclick="openLetter()" id="env">
+    <div class="flap"></div>
+  </div>
+</div>
+
+<audio id="bgm" loop>
+<source src="https://raw.githubusercontent.com/stevgansz/confess/main/Maudy_Ayunda_-_Tiba-Tiba_Cinta_Datang_%28lyrics%29_128k.mp3">
+</audio>
+
+<script>
+
+/* floating hearts */
+setInterval(()=>{
+  const h=document.createElement("div");
+  h.className="heart";
+  h.style.left=Math.random()*100+"%";
+  document.body.appendChild(h);
+  setTimeout(()=>h.remove(),6000);
+},400);
+
+function transition(content){
+  const card=document.getElementById("card");
+  card.classList.add("slide-out");
+  setTimeout(()=>{
+    card.innerHTML=content;
+    card.classList.remove("slide-out");
+    card.classList.add("slide-in");
+  },300);
+}
+
+function openLetter(){
+  document.getElementById("env").classList.add("open");
+  setTimeout(()=>{
+    transition(`
+      <h3>Aktifin dulu yaa 💕</h3>
+      <div class="toggle" onclick="startGame()" id="toggle">
+        <div class="circle"></div>
+      </div>
+      <p id="status">OFF</p>
+    `);
+  },700);
+}
+
+function startGame(){
+  document.getElementById("toggle").classList.add("active");
+  document.getElementById("status").innerText="ON 💖";
+  document.getElementById("bgm").play();
+  setTimeout(startMCQ,800);
+}
+
+/* MCQ */
+let step=0;
+const mcq=[
+{q:"Siapa yang paling lucu? 😆",options:["Aku","Kamu","Google"],correct:"Aku"},
+{q:"Kalau aku kangen harus? 🥺",options:["Chat","Diam","Ngilang"],correct:"Chat"},
+{q:"Aku tanpa kamu itu? 😔",options:["Sepi","Bahagia","Biasa aja"],correct:"Sepi"}
+];
+
+function startMCQ(){
+  if(step<mcq.length){
+    const g=mcq[step];
+    transition(`
+      <h3>${g.q}</h3>
+      ${g.options.map(o=>`<button onclick="checkMCQ('${o}')">${o}</button>`).join("")}
+      <p id="msg"></p>
+    `);
+  }else{
+    susunKata();
+  }
+}
+
+function checkMCQ(ans){
+  if(ans===mcq[step].correct){
+    step++;
+    setTimeout(startMCQ,600);
+  }else{
+    document.getElementById("msg").innerText="Ihhh salah 😝";
+  }
+}
+
+/* SUSUN KATA */
+let word="SAYANG";
+let selected="";
+
+function susunKata(){
+  selected="";
+  transition(`
+    <h3>Susun kata ini 💖</h3>
+    <div class="letters" id="letters"></div>
+    <p id="result"></p>
+    <button onclick="cekKata()">Cek</button>
+  `);
+  setTimeout(renderLetters,300);
+}
+
+function renderLetters(){
+  const container=document.getElementById("letters");
+  word.split("").sort(()=>Math.random()-0.5)
+  .forEach(l=>{
+    const d=document.createElement("div");
+    d.className="letter";
+    d.innerText=l;
+    d.onclick=()=>{
+      selected+=l;
+      d.style.visibility="hidden";
+      document.getElementById("result").innerText=selected;
+    };
+    container.appendChild(d);
+  });
+}
+
+function cekKata(){
+  if(selected===word){
+    romanticScene();
+  }else{
+    alert("Ulangi lagi 😝");
+    susunKata();
+  }
+}
+
+/* ROMANTIC FLOW */
+function romanticScene(){
+  const texts=[
+
+"Kamu itu rumah, tempat hatiku selalu ingin pulang.",
+"Di dunia yang kadang ribut dan capek ini, kamu adalah tenangnya.",
+"Aku nyaman sama kamu.",
+"Bukan nyaman yang biasa.",
+"Tapi nyaman yang bikin aku takut kehilangan.",
+
+"Aku tenang sama kamu.",
+"Tenang yang bikin aku ngerasa semuanya bakal baik-baik aja.",
+"Walaupun hari lagi berat.",
+"Walaupun dunia lagi nggak ramah.",
+
+"Aku bahagia sama kamu.",
+"Bahagia yang sederhana tapi tulus.",
+"Bahagia cuma karena hal kecil, kayak notif dari kamu.",
+"Kayak kamu bilang 'udah makan belum?'.",
+"Kayak kamu cerita hal random tapi aku dengerinnya senyum terus.",
+
+"Setiap notif dari kamu selalu bikin senyum.",
+"Bahkan sebelum aku baca isinya.",
+"Karena yang penting bukan pesannya.",
+"Tapi kamuuu nya.",
+
+"Aku nggak pernah nyangka bisa sedeket ini sama kamu.",
+"Awalnya cuma ngobrol biasa.",
+"Lama-lama jadi kebiasaan.",
+"Kebiasaan jadi kenyamanan.",
+"Dan tanpa sadar…",
+"Kamu jadi bagian penting dari hari hariku.",
+
+"Aku mulai terbiasa cerita apa pun ke kamu.",
+"Mulai terbiasa nungguin kamu.",
+"Mulai terbiasa peduli sama kamu.",
+"Dan yang paling jujur...",
+"Aku mulai takut kehilangan kamu.",
+
+"Aku takut suatu hari kamu menjauh.",
+"Aku takut cuma jadi fase.",
+"Aku takut cuma jadi cerita singkat.",
+"Padahal aku pengennya...",
+"Kamu jadi cerita panjang.",
+
+"Aku nggak mau kamu cuma jadi seseorang yang pernah aku kenal.",
+"Aku mau kamu jadi seseorang yang aku perjuangin.",
+"Aku mau tumbuh bareng kamu.",
+"Belajar bareng kamu.",
+"Dewasa bareng kamu.",
+
+"Aku suka cara kamu peduli.",
+"Aku suka cara kamu bikin aku ngerasa dihargai.",
+"Aku suka cara kamu tetap jadi diri sendiri.",
+"Aku suka caramu yang nggak sempurna tapi nyata.",
+
+"Aku nggak butuh yang paling hebat.",
+"Aku nggak butuh yang paling sempurna.",
+"Aku cuma butuh kamu.",
+"Kamu yang sekarang.",
+"Kamu yang apa adanya.",
+"Kamu yang bikin hati ini tenang.",
+
+"Kadang aku mikir...",
+"Kenapa harus kamu?",
+"Kenapa bukan orang lain?",
+"Tapi setiap kali kamu senyum...",
+"Aku tahu jawabannya.",
+"Karena hati ini milih kamu.",
+"Bukan karena terpaksa.",
+"Tapi karena memang kamu yang bikin semuanya terasa beda.",
+
+"Aku nggak janji jadi yang paling sempurna buat kamu.",
+"Tapi aku janji akan selalu berusaha.",
+"Berusaha bikin kamu nyaman.",
+"Berusaha bikin kamu merasa aman.",
+"Berusaha jadi tempat pulang yang nggak pernah ninggalin.",
+
+"Kalau suatu hari kamu capek...",
+"Aku mau jadi tempat kamu istirahat.",
+"Kalau suatu hari kamu ragu...",
+"Aku mau jadi alasan kamu yakin.",
+"Kalau dunia jahat sama kamu...",
+"Aku mau jadi orang yang berdiri paling depan buat kamu.",
+
+"Aku nggak tahu masa depan bakal gimana.",
+"Tapi kalau ada kamu di dalamnya...",
+"Aku nggak takut lagi.",
+
+"Dan sekarang...",
+"Setelah semua yang aku rasain ini...",
+"Aku cuma mau tanya satu hal yang paling penting buat aku..."
+];
+
+  let i=0;
+
+  transition(`
+    <div id="romanticBox"></div>
+    <button onclick="nextRomantic()">Lanjut 💖</button>
+  `);
+
+  window.nextRomantic=function(){
+    const box=document.getElementById("romanticBox");
+    if(i<texts.length){
+      box.innerHTML=`<div class="romantic-text">${texts[i]}</div>`;
+      i++;
+    }else{
+      countdownScene();
+    }
+  }
+
+  setTimeout(()=>nextRomantic(),300);
+}
+
+/* COUNTDOWN */
+function countdownScene(){
+  let count=3;
+  transition(`<h2 id="count">${count}</h2>`);
+  const interval=setInterval(()=>{
+    count--;
+    if(count>0){
+      document.getElementById("count").innerText=count;
+    }else{
+      clearInterval(interval);
+      valentineScene();
+    }
+  },1000);
+}
+
+/* VALENTINE */
+function valentineScene(){
+  transition(`
+    <h2>Will you be my Valentine? 💌</h2>
+    <div class="valentine-buttons">
+      <button onclick="yesAnswer()">YES 💖</button>
+      <button id="noBtn" onmouseover="moveNo()">NO 😝</button>
+    </div>
+  `);
+}
+
+function moveNo(){
+  const btn=document.getElementById("noBtn");
+  btn.style.top=Math.random()*80+"px";
+  btn.style.left=Math.random()*200+"px";
+}
+
+function yesAnswer(){
+  for(let i=0;i<50;i++){
+    const c=document.createElement("div");
+    c.className="confetti";
+    c.style.left=Math.random()*100+"%";
+    c.style.background=["#ff4f7a","#ff99cc","#ff0000"][Math.floor(Math.random()*3)];
+    document.body.appendChild(c);
+    setTimeout(()=>c.remove(),3000);
+  }
+  setTimeout(showWA,2000);
+}
+
+/* WA */
+function showWA(){
+  transition(`
+    <h2>kamu masih inget kan nomer wa orang yang paling kamu sayang banget ini? coba tulis dibawah ini sayang ❤️</h2>
+    <input id="wa" placeholder="08xxxx">
+    <br><br>
+    <button onclick="sendWA()">Kirim Cinta 💌</button>
+    <p id="warn"></p>
+  `);
+}
+
+function sendWA(){
+  let number=document.getElementById("wa").value;
+  if(number===""||number.length<10){
+    document.getElementById("warn").innerText="Isi yang bener dong 😝";
+    return;
+  }
+  number=number.replace(/^0/,"62");
+  const msg=encodeURIComponent("Aku sayang kamu 🤍 makasih udah mau jadi valentine aku 💖");
+  window.location.href=`https://wa.me/${number}?text=${msg}`;
+}
+
+</script>
+</body>
+</html>
